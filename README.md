@@ -39,3 +39,28 @@ from OpenACC to OpenMP.
 
 NVIDIA HPC SDK generally shows 10s of percent runtime improvement with OpenACC on this example.
 Other compilers like GCC might show little advantage.
+
+## Mini benchmark
+
+Build and run mini reduction benchmarks from "benchmark/" directory with:
+
+```sh
+make test
+```
+
+On Windows, use `mingw32-make test` and the compilers available on `PATH`.
+
+Compilers must support the Fortran `do concurrent` reduction syntax.
+GNU uses automatic loop parallelization; it may leave floating-point reductions serial.
+Compiler module files are kept in separate directories under `benchmark/build`.
+Executables are also placed under `benchmark/build`, which is ignored by Git.
+
+With NVHPC available in your environment, compare the two CPU targets with:
+
+```sh
+make test BENCHMARKS="bench_px bench_n1"
+```
+
+Use `make` to build without running. Compiler commands, `FOPTIM`, `NCPU`, and
+the `DOCUR_*` flags can be overridden on the make command line.
+Use `make -B` to rebuild after changing compiler flags.
