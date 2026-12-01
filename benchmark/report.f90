@@ -1,25 +1,9 @@
 module rreport
 
-  use, intrinsic :: iso_fortran_env, only: int64, real64, error_unit
-  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
+  use, intrinsic :: iso_fortran_env, only: real64
   implicit none
 
 contains
-
-real(real64) function seconds(start, finish, clock_rate)
-integer(int64), intent(in) :: start, finish, clock_rate
-
-if (finish == start) then
-  ! write(error_unit, '(a)') 'WARNING: system_clock did not advance'
-  seconds = ieee_value(0.0_real64, ieee_quiet_nan)
-else if (finish < start) then
-  error stop 'system_clock wrapped'
-else
-  seconds = real(finish - start, real64) / real(clock_rate, real64)
-end if
-
-end function
-
 
 subroutine report(label, samples, operations, n)
 character(*), intent(in) :: label
@@ -27,6 +11,8 @@ real(real64), intent(in) :: samples(:)
 integer, intent(in) :: operations, n
 real(real64) :: sorted(size(samples)), value, median, rate
 integer :: j, k, middle
+
+if (any(samples <= 0)) error stop 'wall-clock timer did not advance'
 
 sorted = samples
 do j = 2, size(sorted)

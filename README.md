@@ -54,6 +54,7 @@ Compilers must support the Fortran `do concurrent` reduction syntax.
 GNU uses automatic loop parallelization; it may leave floating-point reductions serial.
 Compiler module files are kept in separate directories under `benchmark/build`.
 Executables are also placed under `benchmark/build`, which is ignored by Git.
+Timings use the OpenMP wall-clock timer `omp_get_wtime`.
 
 With NVHPC available in your environment, compare the two CPU targets with:
 
