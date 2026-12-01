@@ -1,4 +1,5 @@
 FOPTIM ?= -O3
+
 ifeq ($(OS),Windows_NT)
 SHELL := pwsh.exe
 .SHELLFLAGS := -NoLogo -NoProfile -NonInteractive -Command
@@ -82,3 +83,6 @@ build/bench_n1$(EXEEXT): $(SRC) Makefile
 build/bench_ifx$(EXEEXT): $(SRC) Makefile
 	$(call make-directory,$(ifx_bdir))
 	$(call run-compiler,$(ifx_bdir),$(IFX) $(FOPTIM) $(DOCUR_IFX) $(addprefix ../../,$(SRC)) -o ../../$@)
+
+clean:
+	rm -r build
