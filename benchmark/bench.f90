@@ -13,6 +13,8 @@ program bench
   real(real64) :: timings(niter), checksums(5), t0, t1
   integer :: i, iter
 
+  call random_init(.false., .false.)
+
   allocate(a(n), b(n), c(n))
   call random_number(a)
   call random_number(b)
