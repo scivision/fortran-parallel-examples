@@ -48,7 +48,9 @@ Build and run mini reduction benchmarks from "benchmark/" directory with:
 make test
 ```
 
-On Windows, use `mingw32-make test` and the compilers available on `PATH`.
+The default selects `flang`, `gfortran`, `nvfortran`, and `ifx` when available
+on `PATH`. Detection does not verify compiler support; build failures are
+reported normally. On Windows, use `mingw32-make test`.
 
 Compilers must support the Fortran `do concurrent` reduction syntax.
 GNU uses automatic loop parallelization; it may leave floating-point reductions serial.
@@ -56,12 +58,17 @@ Compiler module files are kept in separate directories under `benchmark/build`.
 Executables are also placed under `benchmark/build`, which is ignored by Git.
 Timings use the OpenMP wall-clock timer `omp_get_wtime`.
 
-With NVHPC available in your environment, compare the two CPU targets with:
+Set `BENCHMARKS` to choose specific targets. For example, with NVHPC available,
+compare the two CPU targets with:
 
 ```sh
 make test BENCHMARKS="bench_px bench_n1"
 ```
 
-Use `make` to build without running. Compiler commands, `FOPTIM`, `NCPU`, and
-the `DOCUR_*` flags can be overridden on the make command line.
-Use `make -B` to rebuild after changing compiler flags.
+If Intel oneAPI is available:
+
+```sh
+make test BENCHMARKS="bench_ifx"
+```
+
+Use `make -B test` to rebuild after changing compiler flags.

@@ -20,12 +20,23 @@ make-directory = mkdir -p "$(1)"
 run-compiler = cd "$(1)" && $(2)
 endif
 
-BENCHMARKS ?= bench_flang bench_gnu
-
 FLANG ?= flang
 GFORTRAN ?= gfortran
 NVFORTRAN ?= nvfortran
 IFX ?= ifx
+
+ifeq ($(origin BENCHMARKS),undefined)
+ifeq ($(OS),Windows_NT)
+find-compiler = $(shell if (Get-Command -Name '$(1)' -CommandType Application -ErrorAction SilentlyContinue) { '$(2)' })
+else
+find-compiler = $(shell command -v '$(1)' >/dev/null 2>&1 && printf '%s' '$(2)')
+endif
+BENCHMARKS := $(call find-compiler,$(FLANG),bench_flang) \
+              $(call find-compiler,$(GFORTRAN),bench_gnu) \
+              $(call find-compiler,$(IFX),bench_ifx) \
+			  $(call find-compiler,$(NVFORTRAN),bench_px) \
+              $(call find-compiler,$(NVFORTRAN),bench_n1)
+endif
 
 DOCUR_FLANG ?= -fdo-concurrent-to-openmp=host -fopenmp
 DOCUR_GNU ?= -ftree-parallelize-loops=$(NCPU) -fopenmp
@@ -40,12 +51,16 @@ SRC = report.f90 reduce_openmp.f90 bench.f90
 
 nvhpc_px_bdir = build/nvhpc_px
 nvhpc_n1_bdir = build/nvhpc_n1
+nvhpc_bdir = build/nvhpc
 gnu_bdir = build/gnu
 flang_bdir = build/flang
 ifx_bdir = build/ifx
 
 .PHONY: all test
 all: $(addprefix build/,$(addsuffix $(EXEEXT),$(BENCHMARKS)))
+ifeq ($(strip $(BENCHMARKS)),)
+	$(error No benchmark compilers selected or found on PATH)
+endif
 
 test: all
 ifeq ($(OS),Windows_NT)
